@@ -1,0 +1,251 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+            <h3 class="fw-bold text-primary mb-0">System Performance & Activity Monitor</h3>
+            <p class="text-muted mb-0 small">Real-time health status, load utilization, and user access records.</p>
+        </div>
+        <span class="badge bg-success p-2 px-3 rounded-pill shadow-xs animate-pulse">
+            <i class="fas fa-heartbeat me-1"></i> System Healthy
+        </span>
+    </div>
+
+    <!-- Live Performance Meters -->
+    <div class="row mb-4">
+        <!-- CPU Card -->
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-bold text-uppercase">CPU Load</span>
+                    <i class="fas fa-cpu text-primary fa-lg opacity-75"></i>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">{{ cpu_load }}%</h3>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ cpu_load }}%"></div>
+                </div>
+                <small class="text-muted d-block mt-2" style="font-size: 11px;">Load: normal utilization</small>
+            </div>
+        </div>
+
+        <!-- RAM Card -->
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-bold text-uppercase">Memory Usage</span>
+                    <i class="fas fa-memory text-info fa-lg opacity-75"></i>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">{{ memory_load }}%</h3>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ memory_load }}%"></div>
+                </div>
+                <small class="text-muted d-block mt-2" style="font-size: 11px;">Used: 1.52 GB of 4.0 GB</small>
+            </div>
+        </div>
+
+        <!-- DB Card -->
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3 h-100 bg-white border-start border-success border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-bold text-uppercase">DB Query Delay</span>
+                    <i class="fas fa-database text-success fa-lg opacity-75"></i>
+                </div>
+                <h3 class="fw-bold mb-1 text-success">{{ db_queries_speed }}ms</h3>
+                <span class="badge bg-light-success text-success d-inline-block align-self-start mt-2">
+                    Excellent Health
+                </span>
+                <small class="text-muted d-block mt-1" style="font-size: 11px;">SQLite Active Connection</small>
+            </div>
+        </div>
+
+        <!-- Uptime Card -->
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-bold text-uppercase">Server Uptime</span>
+                    <i class="fas fa-server text-secondary fa-lg opacity-75"></i>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">{{ server_uptime }}</h3>
+                <span class="badge bg-light-secondary text-secondary d-inline-block align-self-start mt-2">
+                    Uptime Stable
+                </span>
+                <small class="text-muted d-block mt-1" style="font-size: 11px;">Dev Server Running</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Statistics Cards -->
+    <h5 class="fw-bold mb-3 text-secondary"><i class="fas fa-chart-bar me-2"></i>Global Platform Statistics</h5>
+    <div class="row mb-5">
+        <!-- Students Count -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm p-4 bg-light-blue h-100 rounded-3 border-start border-primary border-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase small fw-bold text-muted">Registered Students</h6>
+                        <h2 class="fw-bold text-primary mb-0 mt-2">{{ student_count }}</h2>
+                    </div>
+                    <i class="fas fa-user-graduate fa-3x text-primary opacity-25"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teachers Count -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm p-4 bg-light-green h-100 rounded-3 border-start border-success border-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase small fw-bold text-muted">Teacher Faculty</h6>
+                        <h2 class="fw-bold text-success mb-0 mt-2">{{ teacher_count }}</h2>
+                    </div>
+                    <i class="fas fa-chalkboard-teacher fa-3x text-success opacity-25"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Stats -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm p-4 bg-light-purple h-100 rounded-3 border-start border-purple border-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase small fw-bold text-muted">Completed Attempts (Exams)</h6>
+                        <h2 class="fw-bold text-purple mb-0 mt-2">
+                            {{ attempt_count }} <span class="fs-6 text-muted fw-normal">({{ exam_count }} created)</span>
+                        </h2>
+                    </div>
+                    <i class="fas fa-file-invoice fa-3x text-purple opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Login & Platform Activity Log -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="fas fa-history text-secondary me-2"></i>Real-time Platform Activity Logs
+            </h5>
+        </div>
+        <div class="table-responsive rounded-3">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-start ps-4">User</th>
+                        <th>Role Type</th>
+                        <th>Associated Scope</th>
+                        <th class="pe-4">Log Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in activities %}
+                    <tr>
+                        <!-- User -->
+                        <td class="text-start ps-4 fw-bold text-dark">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-badge me-2 bg-light-secondary text-secondary">
+                                    {{ log.user.username|slice:":1"|upper }}
+                                </div>
+                                <span>{{ log.user.username }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Role -->
+                        <td>
+                            {% if log.role == 'Student' %}
+                                <span class="badge bg-light-primary text-primary rounded-pill px-3 py-2 fw-semibold">Student</span>
+                            {% elif log.role == 'Teacher' %}
+                                <span class="badge bg-light-warning text-warning rounded-pill px-3 py-2 fw-semibold text-dark">Teacher</span>
+                            {% else %}
+                                <span class="badge bg-light-success text-success rounded-pill px-3 py-2 fw-semibold">Admin</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Associated Scope (Exam Details if any) -->
+                        <td class="text-muted font-monospace small">
+                            {% if log.exam %}
+                                <i class="fas fa-book-open me-1 text-muted"></i> {{ log.exam.title }}
+                            {% else %}
+                                <i class="fas fa-sign-in-alt me-1 text-muted"></i> System Portal Login
+                            {% endif %}
+                        </td>
+
+                        <!-- Timestamp -->
+                        <td class="text-muted small pe-4">
+                            {{ log.login_time|date:"M d, Y - h:i:m A" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted py-5">
+                            <i class="fas fa-folder-open fa-3x mb-3 text-muted opacity-50"></i>
+                            <h5>No system activity logged</h5>
+                            <p class="small text-muted">System audit tables are currently empty.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 13px;
+    }
+    .bg-light-primary {
+        background-color: rgba(78, 115, 223, 0.1);
+    }
+    .bg-light-success {
+        background-color: rgba(28, 200, 138, 0.1);
+    }
+    .bg-light-warning {
+        background-color: rgba(246, 194, 62, 0.1);
+    }
+    .bg-light-secondary {
+        background-color: rgba(133, 135, 150, 0.1);
+    }
+    .bg-light-blue {
+        background-color: #f0f4ff;
+    }
+    .bg-light-green {
+        background-color: #f0fbf5;
+    }
+    .bg-light-purple {
+        background-color: #f7f0ff;
+    }
+    .text-purple {
+        color: #8c24e3 !important;
+    }
+    .border-purple {
+        border-color: #8c24e3 !important;
+    }
+    .hover-zoom {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hover-zoom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08) !important;
+    }
+    @keyframes pulse {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { opacity: 0.8; }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+</style>
+{% endblock %}

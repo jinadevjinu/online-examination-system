@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Users</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+        .container {
+            margin-top: 40px;
+        }
+        .card {
+            border-radius: 15px;
+        }
+        .badge {
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card shadow p-4">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-primary">Manage Users</h3>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back</a>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered text-center align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Last Login</th>
+                        <th>Joined</th>
+                        <th>Change Role</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+
+                        <!-- ROLE -->
+                        <td>
+                            {% if user.is_superuser or user.profile.role == "admin" %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% elif user.profile.role == "teacher" %}
+                                <span class="badge bg-success">Teacher</span>
+                            {% else %}
+                                <span class="badge bg-primary">Student</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ user.last_login|date:"Y-m-d H:i" }}
+                        </td>
+
+                        <td>
+                            {{ user.date_joined|date:"Y-m-d" }}
+                        </td>
+
+                        <!-- CHANGE ROLE -->
+                        <td>
+                            {% if user.username != "admin" %}
+                            <form method="POST" action="{% url 'change_role' user.id %}">
+                                {% csrf_token %}
+                                <select name="role" class="form-select form-select-sm mb-1">
+                                    <option value="student" {% if user.profile.role == "student" %}selected{% endif %}>Student</option>
+                                    <option value="teacher" {% if user.profile.role == "teacher" %}selected{% endif %}>Teacher</option>
+                                    <option value="admin" {% if user.profile.role == "admin" or user.is_superuser %}selected{% endif %}>Admin</option>
+                                </select>
+                                <button class="btn btn-sm btn-warning w-100">
+                                    Update
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">Protected</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- DELETE -->
+                        <td>
+                            {% if user.username != "admin" %}
+                            <a href="{% url 'delete_user' user.id %}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this user?')">
+                                Delete
+                            </a>
+                            {% else %}
+                                <span class="text-muted">Protected</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">No users found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

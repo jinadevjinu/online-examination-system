@@ -1,0 +1,61 @@
+{% load static %}
+
+<html>
+<head>
+    <title>{{ exam.title }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4">
+
+        <h2>{{ exam.title }}</h2>
+
+        <p>{{ exam.description }}</p>
+
+        <hr>
+
+        <p>
+            <strong>Start:</strong>
+            {{ exam.start_time }}
+        </p>
+
+        <p>
+            <strong>End:</strong>
+            {{ exam.end_time }}
+        </p>
+
+        {% if status == "upcoming" %}
+
+            <div class="alert alert-warning">
+                Exam has not started yet.
+            </div>
+
+        {% elif status == "ended" %}
+
+            <div class="alert alert-danger">
+                Exam ended.
+            </div>
+
+        {% elif status == "active" %}
+
+            <div class="alert alert-success">
+                Exam is Live
+            </div>
+
+            <a href="#" class="btn btn-primary">
+                Start Exam
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

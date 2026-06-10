@@ -1,0 +1,188 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <a href="{% url 'results' %}" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="fas fa-arrow-left me-1"></i> Back to Results
+            </a>
+            <h3 class="fw-bold text-primary mb-0">Exam Performance Report</h3>
+            <p class="text-muted mb-0 small">Detailed feedback & graded response walkthrough for <strong>{{ exam.title }}</strong></p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-secondary p-2 mb-1">Attempt Completed on: {{ result.published_at|date:"M d, Y" }}</span>
+        </div>
+    </div>
+
+    <!-- Stats summary card -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 rounded-3" style="background: linear-gradient(135deg, #4e73df, #224abe); color: white;">
+                <div class="card-body p-4 d-flex flex-column justify-content-center">
+                    <h6 class="text-uppercase small fw-semibold text-white-50">Obtained Score</h6>
+                    <h1 class="fw-bold mb-0 mt-2">{{ result.obtained_marks }} <span class="fs-4 fw-normal">/ {{ result.total_marks }}</span></h1>
+                    <div class="mt-2 fw-semibold">
+                        {% widthratio result.obtained_marks result.total_marks 100 as percent %}
+                        Score Percentage: {{ percent }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 rounded-3 bg-white">
+                <div class="card-body p-4 d-flex flex-column justify-content-center border-start border-success border-5">
+                    <h6 class="text-uppercase small fw-bold text-muted">Assigned Grade</h6>
+                    <h1 class="fw-bold text-success mb-0 mt-2">
+                        {% if result.is_graded %}
+                            {{ result.grade }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h1>
+                    <div class="mt-2 text-muted small fw-semibold">
+                        {% if result.is_graded %}
+                            🎉 Performance Grade
+                        {% else %}
+                            ⏳ Grading Pending
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 rounded-3 bg-white">
+                <div class="card-body p-4 d-flex flex-column justify-content-center border-start border-info border-5">
+                    <h6 class="text-uppercase small fw-bold text-muted">Pass Mark Threshold</h6>
+                    <h2 class="fw-bold text-info mb-0 mt-2">{{ exam.pass_marks }} / {{ exam.total_marks }}</h2>
+                    <div class="mt-2 small fw-semibold">
+                        {% if result.obtained_marks >= exam.pass_marks %}
+                            <span class="text-success"><i class="fas fa-check-circle me-1"></i> Passed (Congratulations!)</span>
+                        {% else %}
+                            <span class="text-danger"><i class="fas fa-times-circle me-1"></i> Failed (Keep trying!)</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Comments section -->
+    <div class="card shadow-sm border-0 mb-5 rounded-3 bg-light border-start border-primary border-5">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-2"><i class="fas fa-comment-medical text-primary me-2"></i>Teacher's Overall Feedback</h5>
+            <p class="fs-6 text-secondary mb-0" style="white-space: pre-wrap;">
+                {% if result.is_graded and result.feedback %}
+                    {{ result.feedback }}
+                {% elif not result.is_graded %}
+                    Descriptive questions are currently being evaluated. Your final grade and feedback remarks will appear here once grading is finished.
+                {% else %}
+                    No general comments provided. Review the detailed correction breakdown below.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Detailed Questions Walkthrough -->
+    <h5 class="fw-bold mb-4 text-secondary"><i class="fas fa-eye me-2"></i>Question-by-Question Response Walkthrough</h5>
+
+    {% for answer in answers %}
+    <div class="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
+        <!-- Header -->
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-3 border-0">
+            <span class="fw-bold text-dark mb-0">
+                Question {{ forloop.counter }}
+                <span class="badge bg-secondary ms-2 small">{{ answer.question.get_question_type_display }}</span>
+            </span>
+            <span class="fw-bold 
+                {% if answer.marks_obtained == answer.question.marks and answer.question.marks > 0 %}
+                    text-success
+                {% elif answer.marks_obtained > 0 %}
+                    text-warning
+                {% else %}
+                    text-danger
+                {% endif %}">
+                Score: {{ answer.marks_obtained }} / {{ answer.question.marks }}
+            </span>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body p-4">
+            <!-- Question text -->
+            <p class="fs-5 fw-semibold mb-3 text-dark">{{ answer.question.question_text }}</p>
+
+            <!-- Options (MCQ/TF) -->
+            {% if answer.question.question_type != 'DESC' %}
+                <div class="options-container ms-2 mb-3">
+                    {% for option in answer.question.options.all %}
+                    <div class="p-3 rounded mb-2 border d-flex justify-content-between align-items-center
+                        {% if option.is_correct %}
+                            border-success bg-light-success text-success fw-semibold
+                        {% elif answer.selected_option == option %}
+                            border-danger bg-light-danger text-danger fw-semibold
+                        {% else %}
+                            border-light-muted bg-white text-muted
+                        {% endif %}">
+                        
+                        <div>
+                            <i class="far me-2 
+                                {% if option.is_correct %}
+                                    fa-check-circle text-success
+                                {% elif answer.selected_option == option %}
+                                    fa-times-circle text-danger
+                                {% else %}
+                                    fa-circle text-light-muted
+                                {% endif %}"></i>
+                            {{ option.option_text }}
+                        </div>
+                        
+                        {% if option.is_correct %}
+                            <span class="badge bg-success">Correct Answer</span>
+                        {% elif answer.selected_option == option %}
+                            <span class="badge bg-danger">Your Selection</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+            <!-- Descriptive Response -->
+            {% else %}
+                <div class="p-3 rounded border mb-3 shadow-inner bg-white">
+                    <div class="text-muted small fw-semibold mb-2 text-uppercase"><i class="fas fa-comment-dots me-1"></i>Your Answer:</div>
+                    <div class="text-dark fs-6" style="white-space: pre-wrap;">{{ answer.text_answer }}</div>
+                </div>
+            {% endif %}
+
+            <!-- Grader specific question feedback -->
+            {% if answer.feedback %}
+            <div class="alert alert-warning border-0 p-3 mb-0 d-flex align-items-start shadow-xs mt-3">
+                <i class="fas fa-exclamation-circle text-warning me-2 mt-1"></i>
+                <div>
+                    <strong>Teacher Remark:</strong>
+                    <div class="text-dark mt-1">{{ answer.feedback }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .bg-light-success {
+        background-color: rgba(28, 200, 138, 0.05);
+    }
+    .bg-light-danger {
+        background-color: rgba(231, 74, 59, 0.05);
+    }
+    .border-light-muted {
+        border-color: #eaecf4 !important;
+    }
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+</style>
+{% endblock %}

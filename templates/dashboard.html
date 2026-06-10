@@ -1,0 +1,187 @@
+{% extends 'home.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- ✅ ALERT MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-body text-center">
+
+                    <!-- 🔥 CLICKABLE PROFILE -->
+                    <div class="mb-3"
+                         style="cursor:pointer;"
+                         data-bs-toggle="modal"
+                         data-bs-target="#profileModal">
+
+                        <i class="fas fa-user-circle fa-4x text-primary"></i>
+                    </div>
+
+                    <h5 class="fw-bold mb-0">{{ user.username }}</h5>
+
+                    <span class="badge bg-info text-dark mt-2">
+                        {% if user.is_superuser %}
+                            Admin
+                        {% elif user.profile.role == "teacher" %}
+                            Teacher
+                        {% elif user.profile.role == "student" %}
+                            Student
+                        {% else %}
+                            User
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="list-group list-group-flush">
+
+                    <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-home me-2"></i> Overview
+                    </a>
+
+                    <a href="{% url 'exam_list' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-book me-2"></i>
+                        {% if user.is_superuser %}
+                            Exam Details
+                        {% else %}
+                            My Exams
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'results' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-poll me-2"></i> Results
+                    </a>
+
+                    {% if user.is_superuser or user.profile.role == "teacher" %}
+                    <a href="{% url 'grading_list' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-graduation-cap me-2"></i> Grading Portal
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0 p-4">
+
+                {% block dashboard_content %}
+
+                <h2 class="fw-bold text-dark">
+                    Welcome back, {{ user.username }}!
+                </h2>
+
+                <p class="text-muted">
+                    Today is {% now "jS F Y" %}.
+                </p>
+
+                <hr>
+
+                <div class="row mt-4">
+
+                    {% if user.profile.role == "student" %}
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h6>Available Exams</h6>
+                                <h2>{{ available_exams|length }}</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                    {% if user.profile.role == "teacher" or user.is_superuser %}
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h6>Total Exams</h6>
+                                <h2>{{ total_exams }}</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% endblock %}
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ✅ PROFILE MODAL -->
+<div class="modal fade" id="profileModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Update Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{% url 'update_admin_profile' %}">
+        {% csrf_token %}
+
+        <div class="modal-body">
+
+          <label>Username</label>
+          <input type="text" name="username"
+                 value="{{ user.username }}"
+                 class="form-control mb-3" required>
+
+          <label>Email</label>
+          <input type="email" name="email"
+                 value="{{ user.email }}"
+                 class="form-control mb-3" required>
+
+          <hr>
+
+          <h6>Change Password</h6>
+
+          <input type="password"
+                 name="current_password"
+                 class="form-control mb-2"
+                 placeholder="Current Password">
+
+          <input type="password"
+                 name="new_password"
+                 class="form-control"
+                 placeholder="New Password">
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary w-100">
+              Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

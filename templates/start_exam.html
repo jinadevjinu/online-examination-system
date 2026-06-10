@@ -1,0 +1,98 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container mt-4">
+
+    <!-- Exam Header -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body text-center">
+            <h2 class="fw-bold text-primary">{{ exam.title }}</h2>
+            <p class="text-muted mb-1">Get ready to begin your exam</p>
+        </div>
+    </div>
+
+    <!-- Exam Details -->
+    <div class="row">
+
+        <!-- Left Side -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white">
+                    <h6 class="fw-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Exam Details
+                    </h6>
+                </div>
+                <div class="card-body">
+
+                    <p><strong>Title:</strong> {{ exam.title }}</p>
+
+                    {% if exam.description %}
+                        <p><strong>Description:</strong> {{ exam.description }}</p>
+                    {% endif %}
+
+                    {% if exam.total_questions %}
+                        <p><strong>Total Questions:</strong> {{ exam.total_questions }}</p>
+                    {% endif %}
+
+                    {% if exam.duration %}
+                        <p><strong>Duration:</strong> {{ exam.duration }} minutes</p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white">
+                    <h6 class="fw-bold text-primary">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Instructions
+                    </h6>
+                </div>
+                <div class="card-body">
+
+                    <ul class="small text-muted">
+                        <li>Read all questions carefully before answering.</li>
+                        <li>Do not refresh the page during the exam.</li>
+                        <li>Each question carries equal marks.</li>
+                        <li>Timer will start once you click "Start Exam".</li>
+                        <li>Submit before time ends.</li>
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Start Button -->
+    <div class="text-center mt-3">
+        <form method="post" action="{% url 'take_exam' exam.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow">
+                <i class="fas fa-play me-2"></i>Start Exam
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Styling -->
+<style>
+    .card {
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+
+    ul li {
+        margin-bottom: 8px;
+    }
+</style>
+
+{% endblock %}

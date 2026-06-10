@@ -1,0 +1,97 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+
+<style>
+    .form-container-custom {
+        max-width: 700px;
+        margin: 20px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    .btn-create-exam {
+        background: linear-gradient(135deg, #4e73df, #1cc88a);
+        color: white;
+        border: none;
+        padding: 12px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .btn-create-exam:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 115, 223, 0.3);
+        color: white;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #4e73df;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="form-container-custom">
+        <div class="text-center mb-4">
+            <i class="fas fa-file-medical fa-3x text-primary mb-3"></i>
+            <h3 class="fw-bold">Create New Exam</h3>
+            <p class="text-muted small">Set up the exam details before adding questions</p>
+        </div>
+
+```
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Exam Title</label>
+            <input type="text" name="title" class="form-control bg-light" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control bg-light" rows="3"></textarea>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Total Marks</label>
+                <input type="number" name="total_marks" class="form-control bg-light" required>
+            </div>
+
+            <!-- ✅ NEW FIELD -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Pass Marks</label>
+                <input type="number" name="pass_marks" class="form-control bg-light" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Duration (Minutes)</label>
+                <input type="number" name="duration" class="form-control bg-light" required>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-create-exam">
+                <i class="fas fa-plus-circle me-2"></i> Initialize Exam
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+```
+
+</div>
+
+{% endblock %}

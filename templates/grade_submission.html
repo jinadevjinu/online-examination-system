@@ -1,0 +1,211 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <a href="{% url 'grading_list' %}" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+            <h3 class="fw-bold text-primary mb-0">Grade Submission</h3>
+            <p class="text-muted mb-0 small">Review and score answers for <strong>{{ attempt.student.username }}</strong> on exam <strong>{{ exam.title }}</strong></p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-secondary p-2 mb-1">Attempted on: {{ attempt.start_time|date:"M d, Y" }}</span>
+            <h5 class="fw-bold text-success mb-0 mt-1">Total Marks: {{ exam.total_marks }}</h5>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" id="gradingForm">
+        {% csrf_token %}
+
+        <!-- Questions Loop -->
+        <h5 class="fw-bold mb-3 text-secondary"><i class="fas fa-tasks me-2"></i>Questions & Student Responses</h5>
+
+        {% for answer in answers %}
+        <div class="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
+            <!-- Question Header -->
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-3 border-0">
+                <span class="fw-bold text-dark mb-0">
+                    Question {{ forloop.counter }}
+                    <span class="badge bg-secondary ms-2 small">{{ answer.question.get_question_type_display }}</span>
+                </span>
+                <span class="fw-semibold text-muted">Max Marks: {{ answer.question.marks }}</span>
+            </div>
+
+            <!-- Question Body -->
+            <div class="card-body p-4">
+                <!-- Question Text -->
+                <p class="fs-5 fw-semibold mb-3" style="color: #2e3e5c;">{{ answer.question.question_text }}</p>
+
+                <!-- MCQ / TF Option Checking -->
+                {% if answer.question.question_type != 'DESC' %}
+                    <div class="options-container ms-2 mb-3">
+                        {% for option in answer.question.options.all %}
+                        <div class="p-3 rounded mb-2 border d-flex justify-content-between align-items-center
+                            {% if option.is_correct %}
+                                border-success bg-light-success text-success fw-semibold
+                            {% elif answer.selected_option == option %}
+                                border-danger bg-light-danger text-danger fw-semibold
+                            {% else %}
+                                border-light-muted bg-white text-muted
+                            {% endif %}">
+                            
+                            <div>
+                                <i class="far me-2 
+                                    {% if option.is_correct %}
+                                        fa-check-circle text-success
+                                    {% elif answer.selected_option == option %}
+                                        fa-times-circle text-danger
+                                    {% else %}
+                                        fa-circle text-light-muted
+                                    {% endif %}"></i>
+                                {{ option.option_text }}
+                            </div>
+                            
+                            {% if option.is_correct %}
+                                <span class="badge bg-success">Correct Answer</span>
+                            {% elif answer.selected_option == option %}
+                                <span class="badge bg-danger">Student Selection</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Auto Mark Display -->
+                    <div class="alert alert-info border-0 p-3 mb-0 d-flex justify-content-between align-items-center shadow-xs">
+                        <div>
+                            <i class="fas fa-robot me-1 text-primary"></i> <strong>Auto-Graded Marks:</strong>
+                        </div>
+                        <span class="fs-5 fw-bold text-primary">{{ answer.marks_obtained }} / {{ answer.question.marks }}</span>
+                    </div>
+
+                <!-- Descriptive Grading Panel -->
+                {% else %}
+                    <!-- Student Text Answer -->
+                    <div class="p-3 rounded border mb-4 shadow-inner" style="background-color: #fafbfc; min-height: 100px;">
+                        <div class="text-muted small fw-semibold mb-2 text-uppercase"><i class="fas fa-comment-dots me-1"></i>Student Answer:</div>
+                        <div class="text-dark fs-6" style="white-space: pre-wrap;">{{ answer.text_answer }}</div>
+                    </div>
+
+                    <!-- Grader Input Fields -->
+                    <div class="row g-3">
+                        <!-- Score Awarded -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-dark">Award Marks (Max: {{ answer.question.marks }}):</label>
+                            <div class="input-group">
+                                <input type="number" 
+                                       name="marks_q_{{ answer.id }}" 
+                                       class="form-control form-control-lg fw-bold text-center border-primary" 
+                                       min="0" 
+                                       max="{{ answer.question.marks }}" 
+                                       value="{{ answer.marks_obtained }}" 
+                                       required>
+                                <span class="input-group-text bg-primary text-white fw-bold">/ {{ answer.question.marks }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Specific Question Feedback -->
+                        <div class="col-md-9">
+                            <label class="form-label text-muted small fw-semibold">Remarks / Correction Notes (Optional):</label>
+                            <input type="text" 
+                                   name="feedback_q_{{ answer.id }}" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Good explanation, but missed key terms..." 
+                                   value="{{ answer.feedback|default:'' }}">
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Add Question Feedback for Auto-Graded (Optional) -->
+                {% if answer.question.question_type != 'DESC' %}
+                <div class="mt-3">
+                    <label class="form-label text-muted small fw-semibold">Question Correction Remarks (Optional):</label>
+                    <input type="text" 
+                           name="feedback_q_{{ answer.id }}" 
+                           class="form-control" 
+                           placeholder="Explain why this choice is right..." 
+                           value="{{ answer.feedback|default:'' }}">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Overall Feedback & Grades -->
+        <h5 class="fw-bold mb-3 text-secondary mt-5"><i class="fas fa-file-invoice-dollar me-2"></i>Overall Feedback & Final Score</h5>
+        <div class="card shadow-sm border-0 p-4 mb-5 bg-light-gray rounded-3">
+            <div class="row g-4">
+                <!-- Overall Comment -->
+                <div class="col-md-8">
+                    <label class="form-label fw-bold text-dark">Teacher Comments / Summary Feedback:</label>
+                    <textarea name="overall_feedback" 
+                              class="form-control" 
+                              rows="4" 
+                              placeholder="Great job! Your answers are well-formulated, but make sure to focus on core definitions next time..." 
+                              required>{{ result.feedback|default:'' }}</textarea>
+                </div>
+
+                <!-- Final Grade override -->
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark">Assigned Grade:</label>
+                        <select name="grade" class="form-select form-select-lg fw-bold">
+                            <option value="" {% if not result.grade or result.grade == 'Pending' %}selected{% endif %}>Auto-Calculate Grade</option>
+                            <option value="A+" {% if result.grade == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A" {% if result.grade == 'A' %}selected{% endif %}>A</option>
+                            <option value="B" {% if result.grade == 'B' %}selected{% endif %}>B</option>
+                            <option value="C" {% if result.grade == 'C' %}selected{% endif %}>C</option>
+                            <option value="D" {% if result.grade == 'D' %}selected{% endif %}>D</option>
+                            <option value="F" {% if result.grade == 'F' %}selected{% endif %}>F</option>
+                        </select>
+                        <small class="text-muted d-block mt-1">If "Auto-Calculate" is selected, the system calculates a grade based on percentage.</small>
+                    </div>
+
+                    <!-- Hidden Action Input -->
+                    <input type="hidden" name="action" id="actionField" value="draft">
+
+                    <div class="d-flex flex-column gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-primary btn-lg fw-bold shadow-sm p-3" onclick="submitGrading('draft')">
+                            <i class="fas fa-save me-2"></i> Save as Draft
+                        </button>
+                        
+                        <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm p-3" onclick="submitGrading('publish')">
+                            <i class="fas fa-paper-plane me-2"></i> Save & Publish Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function submitGrading(actionValue) {
+    document.getElementById("actionField").value = actionValue;
+    document.getElementById("gradingForm").submit();
+}
+</script>
+
+<!-- Extra styles -->
+<style>
+    .bg-light-success {
+        background-color: rgba(28, 200, 138, 0.05);
+    }
+    .bg-light-danger {
+        background-color: rgba(231, 74, 59, 0.05);
+    }
+    .border-light-muted {
+        border-color: #eaecf4 !important;
+    }
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .bg-light-gray {
+        background-color: #f8f9fc;
+        border: 1px solid #eaecf4;
+    }
+</style>
+{% endblock %}

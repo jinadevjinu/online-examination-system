@@ -1,0 +1,150 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h3 class="fw-bold text-primary mb-0">My Exam Results</h3>
+            <p class="text-muted mb-0 small">Track your completed attempts, review scores, grades, and teacher feedback.</p>
+        </div>
+        <i class="fas fa-trophy text-warning fa-2x"></i>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive rounded-3">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-start ps-4">Exam Title</th>
+                        <th>Attempt Date</th>
+                        <th>Obtained Score</th>
+                        <th>Grade</th>
+                        <th>Grading Status</th>
+                        <th class="pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <!-- Exam Title -->
+                        <td class="text-start ps-4 fw-bold text-dark">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle me-2 bg-light-primary text-primary">
+                                    <i class="fas fa-file-signature"></i>
+                                </div>
+                                <span>{{ result.attempt.exam.title }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Attempt Date -->
+                        <td class="text-muted small">
+                            {{ result.published_at|date:"M d, Y - h:i A" }}
+                        </td>
+
+                        <!-- Score -->
+                        <td class="fw-bold">
+                            {% if result.is_published %}
+                                <span class="text-primary fs-5">{{ result.obtained_marks }}</span> / {{ result.total_marks }}
+                            {% elif result.is_graded %}
+                                <span class="text-muted small">-</span>
+                                <div class="text-muted small fw-normal" style="font-size: 9px;">Awaiting Publication</div>
+                            {% else %}
+                                <span class="text-warning fs-5">{{ result.obtained_marks }}*</span> / {{ result.total_marks }}
+                                <div class="text-muted small fw-normal" style="font-size: 9px;">*descriptive evaluation pending</div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Grade -->
+                        <td>
+                            {% if result.is_published %}
+                                <span class="badge bg-success fs-6 px-3 py-1">{{ result.grade }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-1">-</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Grading Status Badge -->
+                        <td>
+                            {% if result.is_published %}
+                                <span class="badge bg-light-success text-success rounded-pill px-3 py-2 fw-semibold">
+                                    <i class="fas fa-check-circle me-1"></i> Published
+                                </span>
+                            {% elif result.is_graded %}
+                                <span class="badge bg-light-info text-info rounded-pill px-3 py-2 fw-semibold">
+                                    <i class="fas fa-file-signature me-1"></i> Awaiting Release
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light-warning text-warning rounded-pill px-3 py-2 fw-semibold animate-pulse">
+                                    <i class="fas fa-clock me-1"></i> Grading Pending
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="pe-4">
+                            {% if result.is_published %}
+                                <a href="{% url 'student_feedback' result.id %}" class="btn btn-sm btn-primary fw-semibold px-3 shadow-xs">
+                                    <i class="fas fa-comment-dots me-1"></i> View Feedback
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm btn-outline-secondary fw-semibold px-3" disabled>
+                                    <i class="fas fa-lock me-1"></i> Awaiting Release
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-muted py-5">
+                            <i class="fas fa-graduation-cap fa-3x mb-3 text-light-muted"></i>
+                            <h5>No exam results yet</h5>
+                            <p class="small text-muted">You have not completed any examinations yet. Go to your dashboard to view available exams.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+    .bg-light-primary {
+        background-color: rgba(78, 115, 223, 0.1);
+    }
+    .bg-light-success {
+        background-color: rgba(28, 200, 138, 0.1);
+    }
+    .bg-light-warning {
+        background-color: rgba(246, 194, 62, 0.1);
+    }
+    .bg-light-info {
+        background-color: rgba(54, 185, 204, 0.1);
+    }
+    .text-light-muted {
+        color: #d1d3e2;
+    }
+    .shadow-xs {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    @keyframes pulse {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { opacity: 0.8; }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+</style>
+{% endblock %}

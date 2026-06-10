@@ -1,0 +1,200 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+
+<style>
+    .portal-header {
+        color: #667eea;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .btn-start {
+        background-color: #667eea;
+        color: white;
+        padding: 6px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .btn-start:hover {
+        background-color: #5a67d8;
+        color: white;
+    }
+
+    .badge-completed {
+        background-color: #28a745;
+    }
+
+    .badge-pending {
+        background-color: #ffc107;
+        color: black;
+    }
+</style>
+
+<div class="container mt-3">
+
+<!--  NOTIFICATIONS BANNER -->
+{% if notifications %}
+<div class="mb-4">
+    {% for notification in notifications %}
+    <div class="alert alert-info alert-dismissible fade show border-start border-info border-4 shadow-sm py-3 px-4 rounded-3 d-flex justify-content-between align-items-center mb-2" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-bell text-info fs-4 me-3 animate-bell"></i>
+            <div>
+                <span class="fw-semibold text-dark">{{ notification.message }}</span>
+                <span class="text-muted small d-block" style="font-size: 11px;">{{ notification.created_at|timesince }} ago</span>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if notification.url %}
+            <a href="{% url 'mark_notification_read' notification.id %}" class="btn btn-sm btn-primary fw-bold px-3 rounded-pill shadow-xs">
+                View Result & Feedback
+            </a>
+            {% else %}
+            <a href="{% url 'mark_notification_read' notification.id %}" class="btn btn-sm btn-outline-secondary fw-semibold px-2 rounded-pill">
+                Dismiss
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+@keyframes ring {
+    0% { transform: rotate(0); }
+    10% { transform: rotate(15deg); }
+    20% { transform: rotate(-15deg); }
+    30% { transform: rotate(10deg); }
+    40% { transform: rotate(-10deg); }
+    50% { transform: rotate(5deg); }
+    60% { transform: rotate(-5deg); }
+    70% { transform: rotate(0); }
+    100% { transform: rotate(0); }
+}
+.animate-bell {
+    display: inline-block;
+    animation: ring 2.5s infinite;
+}
+.shadow-xs {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+</style>
+{% endif %}
+
+<div class="text-center mb-4">
+    <h2 class="portal-header">
+        Welcome, {{ request.user.username }}
+    </h2>
+    <p class="text-muted">Your exam dashboard</p>
+</div>
+
+<!--  SUMMARY CARDS -->
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card bg-primary text-white text-center p-3">
+            <h6>Available Exams</h6>
+            <h3>{{ available_exams|length }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-success text-white text-center p-3">
+            <h6>Completed</h6>
+            <h3>{{ completed_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark text-center p-3">
+            <h6>Pending</h6>
+            <h3>{{ pending_count }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!--  EXAM TABLE -->
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white">
+        <h5 class="mb-0 fw-bold">Available Examinations</h5>
+    </div>
+
+    <div class="card-body p-0">
+
+        <table class="table table-hover mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Exam Name</th>
+                    <th class="text-center">Duration</th>
+                    <th class="text-center">Marks</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for exam in available_exams %}
+                <tr>
+
+                    <td class="ps-3 align-middle">
+                        {{ exam.title }}
+                    </td>
+
+                    <td class="text-center align-middle">
+                        {{ exam.duration }} mins
+                    </td>
+
+                    <td class="text-center align-middle">
+                        {{ exam.total_marks }}
+                    </td>
+
+                    <td class="text-center align-middle">
+
+                        {% if exam.id in completed_exam_ids %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% else %}
+                            <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-center align-middle">
+
+                        {% if exam.id in completed_exam_ids %}
+                            <button class="btn btn-secondary btn-sm" disabled>
+                                Completed
+                            </button>
+                        {% else %}
+                            <a href="{% url 'take_exam' exam.id %}" class="btn btn-start btn-sm">
+                                Start
+                            </a>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No exams available
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

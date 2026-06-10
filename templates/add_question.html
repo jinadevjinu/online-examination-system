@@ -1,0 +1,119 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="card shadow-sm border-0 p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary mb-0">
+            Add Questions to: {{ exam.title }}
+        </h3>
+        <span class="badge bg-info p-2">Exam ID: #{{ exam.id }}</span>
+    </div>
+
+    <form method="POST" id="questionForm">
+        {% csrf_token %}
+
+        <!-- Question -->
+        <div class="mb-4 p-3 bg-light rounded">
+            <label class="form-label fw-bold">Question Text</label>
+            {{ q_form.question_text }}
+
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <label class="small fw-bold">Type</label>
+                    {{ q_form.question_type }}
+                </div>
+                <div class="col-md-6">
+                    <label class="small fw-bold">Marks</label>
+                    {{ q_form.marks }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden Action Input -->
+        <input type="hidden" name="action" id="actionField" value="add_another">
+
+        <!-- OPTIONS FOR MCQ -->
+        <div id="optionsSection">
+            <h5 class="fw-bold mb-3">Options (Select the correct one)</h5>
+
+            <div class="row">
+                {% for i in "0123" %}
+                <div class="col-md-6 mb-3">
+                    <div class="input-group shadow-xs">
+                        <div class="input-group-text">
+                            <input type="radio" name="correct_option" value="{{ forloop.counter0 }}">
+                        </div>
+                        <input type="text" name="option_text" class="form-control" placeholder="Option {{ forloop.counter }}">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TRUE / FALSE CORRECT SELECTION -->
+        <div id="tfSection" style="display: none;" class="mb-4">
+            <h5 class="fw-bold mb-3">Select Correct Answer</h5>
+            <div class="p-3 bg-light rounded d-flex gap-4 shadow-inner">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="correct_option" value="0" id="correct_tf_true" checked>
+                    <label class="form-check-label fw-bold text-success" for="correct_tf_true">
+                        True is correct
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="correct_option" value="1" id="correct_tf_false">
+                    <label class="form-check-label fw-bold text-danger" for="correct_tf_false">
+                        False is correct
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="mt-4 border-top pt-3">
+            <button type="button" class="btn btn-primary px-4 shadow-sm" onclick="submitForm('add_another')">
+                <i class="fas fa-plus me-1"></i> Save & Add Another
+            </button>
+
+            <button type="button" class="btn btn-success px-4 shadow-sm" onclick="submitForm('finish')">
+                <i class="fas fa-check me-1"></i> Save & Finish
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-link text-muted">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+<!-- ✅ SCRIPT -->
+<script>
+function submitForm(actionValue) {
+    document.getElementById("actionField").value = actionValue;
+    document.getElementById("questionForm").submit();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const typeField = document.querySelector("select[name='question_type']");
+    const optionsSection = document.getElementById("optionsSection");
+    const tfSection = document.getElementById("tfSection");
+
+    function toggleOptions() {
+        if (typeField.value === "MCQ") {
+            optionsSection.style.display = "block";
+            tfSection.style.display = "none";
+        } else if (typeField.value === "TF") {
+            optionsSection.style.display = "none";
+            tfSection.style.display = "block";
+        } else {
+            optionsSection.style.display = "none";
+            tfSection.style.display = "none";
+        }
+    }
+
+    toggleOptions();
+    typeField.addEventListener("change", toggleOptions);
+});
+</script>
+
+{% endblock %}

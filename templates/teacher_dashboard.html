@@ -1,0 +1,187 @@
+{% extends 'home.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+
+```
+    <!-- SIDEBAR -->
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+
+            <h5 class="fw-bold text-primary mb-3">Teachers Portal</h5>
+
+            <div class="list-group">
+                <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active">Dashboard</a>
+                <a href="{% url 'exam_list' %}" class="list-group-item list-group-item-action">Exams Created</a>
+                <a href="{% url 'grading_list' %}" class="list-group-item list-group-item-action">Grading Portal</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="col-md-9">
+
+        <!-- TOP BAR -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-dark mb-0">Dashboard</h4>
+
+            <div>
+                <span class="me-3 fw-semibold">Welcome, {{ teacher_name }}</span>
+                <a href="{% url 'logout' %}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+
+        <!-- INFO CARDS -->
+        <div class="row mb-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 p-3 text-center h-100">
+                    <h6 class="text-muted mb-1">Teacher Name</h6>
+                    <h4 class="fw-bold text-primary mb-0">{{ teacher_name }}</h4>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 p-3 text-center h-100">
+                    <h6 class="text-muted mb-1">Department</h6>
+                    <h4 class="fw-bold text-success mb-0">{{ department }}</h4>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <a href="{% url 'grading_list' %}" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 p-3 text-center h-100 hover-zoom bg-light-warning">
+                        <h6 class="text-muted mb-1">Pending Manual Grading</h6>
+                        <h4 class="fw-bold mb-0 {% if pending_grading_count > 0 %}text-warning{% else %}text-muted{% endif %}">
+                            {{ pending_grading_count }} Submissions
+                        </h4>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="text-center mb-4">
+            <a href="{% url 'exam_list' %}" class="btn btn-primary btn-lg px-4 m-2 shadow-sm">
+                <i class="fas fa-tasks me-1"></i> Manage Exams
+            </a>
+
+            <a href="{% url 'create_exam' %}" class="btn btn-success btn-lg px-4 m-2 shadow-sm">
+                <i class="fas fa-plus me-1"></i> Create New Exam
+            </a>
+
+            <a href="{% url 'grading_list' %}" class="btn btn-warning btn-lg px-4 m-2 shadow-sm text-dark fw-bold">
+                <i class="fas fa-graduation-cap me-1"></i> Manual Grading Portal
+            </a>
+        </div>
+
+        <!-- PENDING GRADING SUBMISSIONS TABLE -->
+        {% if pending_grading_count > 0 %}
+        <div class="card shadow-sm border-0 p-3 mb-4 border-start border-warning border-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fas fa-clock text-warning me-2 animate-pulse"></i>Submissions Awaiting Manual Grading</h5>
+                <span class="badge bg-warning text-dark px-3 py-2 fw-bold">{{ pending_grading_count }} Action Required</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start ps-3">Student</th>
+                            <th class="text-start">Exam Title</th>
+                            <th>Submitted On</th>
+                            <th class="pe-3">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in recent_pending %}
+                        <tr>
+                            <td class="text-start ps-3 fw-bold">{{ result.attempt.student.username }}</td>
+                            <td class="text-start fw-semibold text-secondary">{{ result.attempt.exam.title }}</td>
+                            <td class="text-muted small">{{ result.published_at|date:"M d, Y - h:i A" }}</td>
+                            <td class="pe-3">
+                                <a href="{% url 'grade_submission' result.id %}" class="btn btn-sm btn-success fw-bold px-3">
+                                    <i class="fas fa-graduation-cap me-1"></i> Grade Now
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-end mt-2">
+                <a href="{% url 'grading_list' %}?status=pending" class="small fw-bold text-warning text-decoration-none">
+                    View all pending submissions <i class="fas fa-chevron-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- EXAMS TABLE -->
+        <div class="card shadow-sm border-0 p-3">
+            <h5 class="mb-3 fw-bold">Your Exams</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start">Title</th>
+                            <th>Marks</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td class="text-start fw-semibold">{{ exam.title }}</td>
+                            <td>{{ exam.total_marks }}</td>
+                            <td>{{ exam.duration }} mins</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-muted py-4">
+                                No exams created
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .bg-light-warning {
+        background-color: rgba(246, 194, 62, 0.08) !important;
+        border: 1px solid rgba(246, 194, 62, 0.2) !important;
+        transition: all 0.25s ease;
+    }
+    .hover-zoom {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hover-zoom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08) !important;
+    }
+    @keyframes pulse {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { opacity: 0.8; }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+</style>
+
+{% endblock %}

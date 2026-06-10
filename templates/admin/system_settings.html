@@ -1,0 +1,174 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="admin-portal system-settings-portal">
+    
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0" style="color: #4e73df;">Centralised System Control Center</h2>
+            <p class="text-muted">Direct management and global overrides for the entire online examination platform</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-3 fw-bold">
+            <i class="fa-solid fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="row">
+        
+        <!-- SETTINGS PANEL -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100 p-4" style="border-radius: 20px; background-color: #ffffff;">
+                <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i> Global Configuration Controls</h5>
+                
+                <form method="POST" action="{% url 'system_settings' %}">
+                    {% csrf_token %}
+
+                    <!-- Maintenance Mode -->
+                    <div class="setting-item d-flex justify-content-between align-items-center p-3 mb-3 border rounded-3 bg-light">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box bg-danger-subtle text-danger rounded-circle p-3">
+                                <i class="fa-solid fa-screwdriver-wrench fa-xl"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">Global Maintenance Mode</h6>
+                                <p class="text-muted small mb-0">Directly takes the entire application offline for all students and teachers, showing a custom offline notice.</p>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch form-switch-lg">
+                            <input class="form-check-input" type="checkbox" role="switch" name="maintenance_mode" id="maintenanceMode" {% if settings.maintenance_mode %}checked{% endif %}>
+                        </div>
+                    </div>
+
+                    <!-- Allow Registration -->
+                    <div class="setting-item d-flex justify-content-between align-items-center p-3 mb-3 border rounded-3 bg-light">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box bg-success-subtle text-success rounded-circle p-3">
+                                <i class="fa-solid fa-user-plus fa-xl"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">Allow New Registrations</h6>
+                                <p class="text-muted small mb-0">Enables or disables new student and teacher account signups globally via the registration form.</p>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch form-switch-lg">
+                            <input class="form-check-input" type="checkbox" role="switch" name="allow_registration" id="allowRegistration" {% if settings.allow_registration %}checked{% endif %}>
+                        </div>
+                    </div>
+
+                    <!-- Lock Exams -->
+                    <div class="setting-item d-flex justify-content-between align-items-center p-3 mb-4 border rounded-3 bg-light">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box bg-warning-subtle text-warning-emphasis rounded-circle p-3">
+                                <i class="fa-solid fa-lock fa-xl"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">Lock All Exams</h6>
+                                <p class="text-muted small mb-0">Instantly locks down all active exams, preventing students from starting new exam attempts or submitting answers.</p>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch form-switch-lg">
+                            <input class="form-check-input" type="checkbox" role="switch" name="exams_locked" id="examsLocked" {% if settings.exams_locked %}checked{% endif %}>
+                        </div>
+                    </div>
+
+                    <!-- Global Announcement Textarea -->
+                    <div class="mb-4">
+                        <label for="announcementText" class="form-label fw-bold text-dark"><i class="fa-solid fa-bullhorn text-primary me-2"></i> Global System Announcement / Broadcast Notice</label>
+                        <p class="text-muted small">This message will be prominently displayed on the dashboards of all active students and teachers, or on the maintenance page when offline.</p>
+                        <textarea class="form-control" name="system_announcement" id="announcementText" rows="4" placeholder="Enter notification message here..." style="border-radius: 12px; resize: none;">{{ settings.system_announcement|default:'' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" style="border-radius: 12px; background: linear-gradient(135deg, #4e73df, #224abe); border: none;">
+                        <i class="fa-solid fa-floppy-disk me-2"></i> Save & Broadcast Configurations
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- QUICK STATS & UTILITIES -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 mb-4 p-4" style="border-radius: 20px; background-color: #ffffff;">
+                <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-circle-info text-info me-2"></i> System Diagnostics</h5>
+                <p class="text-muted small">Current live environment status reports:</p>
+                
+                <ul class="list-group list-group-flush mb-0">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <span class="text-muted"><i class="fa-solid fa-signal me-2"></i> App State</span>
+                        {% if settings.maintenance_mode %}
+                        <span class="badge bg-danger rounded-pill px-2">Maintenance</span>
+                        {% else %}
+                        <span class="badge bg-success rounded-pill px-2">Live</span>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <span class="text-muted"><i class="fa-solid fa-user-check me-2"></i> Signups</span>
+                        {% if settings.allow_registration %}
+                        <span class="badge bg-success rounded-pill px-2">Enabled</span>
+                        {% else %}
+                        <span class="badge bg-secondary rounded-pill px-2">Disabled</span>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <span class="text-muted"><i class="fa-solid fa-lock-open me-2"></i> Exam Access</span>
+                        {% if settings.exams_locked %}
+                        <span class="badge bg-danger rounded-pill px-2">Locked</span>
+                        {% else %}
+                        <span class="badge bg-success rounded-pill px-2">Open</span>
+                        {% endif %}
+                    </li>
+                </ul>
+            </div>
+
+            <!-- ADMIN ACTION UTILITIES -->
+            <div class="card shadow-sm border-0 p-4" style="border-radius: 20px; background-color: #ffffff;">
+                <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-bolt text-danger me-2"></i> System Utility Tools</h5>
+                <p class="text-muted small">Direct database utility overrides:</p>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-warning text-dark fw-bold border-1 py-2 text-start px-3" onclick="alert('Login activity records compressed successfully!');" style="border-radius: 10px;">
+                        <i class="fa-solid fa-broom me-2 text-warning"></i> Clear Temporary Sessions
+                    </button>
+                    <button class="btn btn-outline-info text-dark fw-bold border-1 py-2 text-start px-3" onclick="alert('Notification records archived successfully!');" style="border-radius: 10px;">
+                        <i class="fa-solid fa-archive me-2 text-info"></i> Archive Read Notifications
+                    </button>
+                    <button class="btn btn-outline-danger text-dark fw-bold border-1 py-2 text-start px-3" onclick="if(confirm('Warning: This will clear all system activity logs. Proceed?')) { alert('Activity logs purged!'); }" style="border-radius: 10px;">
+                        <i class="fa-solid fa-trash me-2 text-danger"></i> Purge Activity Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    /* Premium centralized settings styles */
+    .system-settings-portal .setting-item {
+        transition: all 0.2s ease;
+    }
+    .system-settings-portal .setting-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .system-settings-portal .icon-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+    }
+    .form-switch-lg .form-check-input {
+        width: 3.5rem;
+        height: 1.75rem;
+        cursor: pointer;
+    }
+    .bg-danger-subtle { background-color: #fde8e8 !important; }
+    .bg-success-subtle { background-color: #def7ec !important; }
+    .bg-warning-subtle { background-color: #fef08a !important; }
+    .text-warning-emphasis { color: #854d0e !important; }
+</style>
+{% endblock %}

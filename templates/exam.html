@@ -1,0 +1,127 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+
+<style>
+    body {
+        background: #f5f7fa;
+    }
+
+    .exam-container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .exam-card {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        transition: 0.3s;
+    }
+
+    .exam-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .question-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 15px;
+    }
+
+    .option-label {
+        display: block;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #f9fafc;
+    }
+
+    .option-label:hover {
+        background: #eef5ff;
+        border-color: #4e73df;
+    }
+
+    input[type="radio"] {
+        margin-right: 10px;
+        accent-color: #4e73df;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4e73df, #1cc88a);
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+        transition: 0.3s;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78,115,223,0.3);
+    }
+
+    .exam-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .exam-header h2 {
+        color: #4e73df;
+        font-weight: bold;
+    }
+
+    .exam-header p {
+        color: #6c757d;
+    }
+</style>
+
+<div class="exam-container">
+
+    <div class="exam-header">
+        <h2>{{ exam.title }}</h2>
+        <p>{{ exam.description }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for q in questions %}
+        <div class="exam-card">
+
+            <div class="question-title">
+                Q{{ forloop.counter }}. {{ q.question_text }}
+            </div>
+
+            {% for opt in q.options.all %}
+                <label class="option-label">
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="{{ opt.id }}">
+                    {{ opt.option_text }}
+                </label>
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="submit-btn">
+            Submit Exam
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

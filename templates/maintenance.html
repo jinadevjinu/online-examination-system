@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Maintenance - Online Examination System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Abstract glowing background shapes */
+        .glowing-bg {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
+            filter: blur(50px);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .bg-1 { top: -10%; left: -10%; }
+        .bg-2 { bottom: -10%; right: -10%; }
+
+        .card {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            max-width: 600px;
+            width: 90%;
+            z-index: 2;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .icon-container {
+            width: 100px;
+            height: 100px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 42px;
+            color: #6366f1;
+            position: relative;
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            100% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(99, 102, 241, 0); }
+        }
+
+        h1 {
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        p.lead {
+            color: #9ca3af;
+            font-weight: 300;
+        }
+
+        .announcement-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px dashed rgba(239, 68, 68, 0.25);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 30px 0;
+            color: #f87171;
+            text-align: left;
+        }
+
+        .announcement-header {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 14px;
+        }
+        .btn-refresh:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glowing-bg bg-1"></div>
+    <div class="glowing-bg bg-2"></div>
+
+    <div class="card shadow">
+        <div class="icon-container">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+
+        <h1>System Maintenance</h1>
+        <p class="lead">We are currently performing scheduled maintenance to improve our examination platform.</p>
+
+        {% if announcement %}
+        <div class="announcement-box">
+            <div class="announcement-header">
+                <i class="fa-solid fa-bullhorn"></i> Administrator Notice
+            </div>
+            <div>{{ announcement }}</div>
+        </div>
+        {% else %}
+        <div class="announcement-box text-center">
+            <div class="announcement-header justify-content-center">
+                <i class="fa-solid fa-clock"></i> Status
+            </div>
+            <div>The system will be back online shortly. We apologize for the inconvenience.</div>
+        </div>
+        {% endif %}
+
+        <button onclick="window.location.reload();" class="btn btn-refresh shadow-sm">
+            <i class="fa-solid fa-rotate-right me-2"></i> Retry Connection
+        </button>
+
+        <div class="footer">
+            Online Examination System &bull; Secured Platform
+        </div>
+    </div>
+
+</body>
+</html>

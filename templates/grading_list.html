@@ -1,0 +1,195 @@
+{% extends 'dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="container-fluid py-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h3 class="fw-bold text-primary mb-0">Grading & Feedback Portal</h3>
+            <p class="text-muted mb-0 small">Review, grade, and provide comments on student exam submissions.</p>
+        </div>
+        <span class="badge bg-primary p-2 px-3 rounded-pill shadow-xs">Grader: {{ user.username }}</span>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card shadow-sm border-0 p-3 mb-4 bg-light">
+        <form method="GET" action="{% url 'grading_list' %}" class="row g-3 align-items-center">
+            <!-- Search -->
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" 
+                           placeholder="Search by student username or exam title..." 
+                           value="{{ search_query }}">
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-4">
+                <div class="d-flex align-items-center">
+                    <label class="me-2 fw-semibold text-muted small text-nowrap">Status:</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="" {% if not status_filter %}selected{% endif %}>All Submissions</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending Grading</option>
+                        <option value="graded" {% if status_filter == 'graded' %}selected{% endif %}>Graded</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Search Action -->
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Apply Filters</button>
+                <a href="{% url 'grading_list' %}" class="btn btn-outline-secondary"><i class="fas fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Submissions Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive rounded-3">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-start ps-4">Student</th>
+                        <th class="text-start">Exam Title</th>
+                        <th>Submission Date</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                        <th class="pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <!-- Student -->
+                        <td class="text-start ps-4 fw-bold text-dark">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-2 bg-light-primary text-primary">
+                                    {{ result.attempt.student.username|slice:":1"|upper }}
+                                </div>
+                                <span>{{ result.attempt.student.username }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Exam Title -->
+                        <td class="text-start fw-semibold text-secondary">
+                            {{ result.attempt.exam.title }}
+                        </td>
+
+                        <!-- Submission Date -->
+                        <td class="text-muted small">
+                            {{ result.published_at|date:"M d, Y - h:i A" }}
+                        </td>
+
+                        <!-- Score -->
+                        <td class="fw-bold">
+                            {% if result.is_graded %}
+                                <span class="text-primary">{{ result.obtained_marks }}</span> / {{ result.total_marks }}
+                            {% else %}
+                                <span class="text-warning">{{ result.obtained_marks }}*</span> / {{ result.total_marks }}
+                                <div class="text-muted small fw-normal" style="font-size: 10px;">*MCQ part only</div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Grade -->
+                        <td>
+                            {% if result.is_graded %}
+                                <span class="badge bg-success fs-6 px-3 py-1">{{ result.grade }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark fs-6 px-3 py-1">-</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td>
+                            {% if not result.is_graded %}
+                                <span class="badge bg-light-warning text-warning rounded-pill px-3 py-2 fw-semibold animate-pulse">
+                                    <i class="fas fa-clock me-1"></i> Pending Grade
+                                </span>
+                            {% elif not result.is_published %}
+                                <span class="badge bg-light-info text-info rounded-pill px-3 py-2 fw-semibold">
+                                    <i class="fas fa-file-signature me-1"></i> Draft (Unpublished)
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light-success text-success rounded-pill px-3 py-2 fw-semibold">
+                                    <i class="fas fa-check-circle me-1"></i> Published
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Action -->
+                        <td class="pe-4">
+                            <div class="d-flex justify-content-center gap-1">
+                                {% if not result.is_graded %}
+                                    <a href="{% url 'grade_submission' result.id %}" class="btn btn-sm btn-success fw-bold px-3 shadow-xs">
+                                        <i class="fas fa-graduation-cap me-1"></i> Grade Now
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'grade_submission' result.id %}" class="btn btn-sm btn-outline-primary fw-semibold px-2">
+                                        <i class="fas fa-edit"></i> Re-grade
+                                    </a>
+                                    {% if not result.is_published %}
+                                        <a href="{% url 'publish_result' result.id %}" class="btn btn-sm btn-info text-white fw-bold px-2">
+                                            <i class="fas fa-paper-plane me-1"></i> Publish
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-muted py-5">
+                            <i class="fas fa-folder-open fa-3x mb-3 text-light-muted"></i>
+                            <h5>No submissions found</h5>
+                            <p class="small text-muted">There are no completed student attempts matching your filters.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Extra styles for dynamic, clean aesthetics -->
+<style>
+    .avatar-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    .bg-light-primary {
+        background-color: rgba(78, 115, 223, 0.1);
+    }
+    .bg-light-success {
+        background-color: rgba(28, 200, 138, 0.1);
+    }
+    .bg-light-warning {
+        background-color: rgba(246, 194, 62, 0.1);
+    }
+    .bg-light-info {
+        background-color: rgba(54, 185, 204, 0.1);
+    }
+    .text-light-muted {
+        color: #d1d3e2;
+    }
+    .shadow-xs {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    @keyframes pulse {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { opacity: 0.8; }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+</style>
+{% endblock %}
